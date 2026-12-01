@@ -12,7 +12,7 @@
 //! | `Deferred.rendergraph` | the deferred model; TSR when the project enables it, FXAA otherwise |
 //! | `DeferredFxaa.rendergraph` | the deferred model with FXAA |
 //! | `Forward.rendergraph` | the forward model, no G-buffer |
-//! | `<label>.rendergraph` | each pipeline a registered lighting model brings (the lights' HLFS) |
+//! | `<label>.rendergraph` | each pipeline a registered lighting model brings |
 //!
 //! **Made, not authored.** A kind's passes join a preset where its feature
 //! placed them (the frame's slots, draw phases and lighting-model points), so
@@ -43,9 +43,12 @@
 //! editor's "Save a copy to the project") and picking that in World Settings.
 //!
 //! **Old ids.** Levels saved before the pipelines were assets name Helio's
-//! old built-in ids (`helio.deferred`, `helio.fxaa`, the lighting models'
-//! `helio.hlfs`, ...); the plugin's [`PipelineIdMigration`] rewrites them to
-//! the files' paths when a level loads.
+//! old built-in ids (`helio.deferred`, `helio.fxaa`, ...); the plugin's
+//! [`PipelineIdMigration`] rewrites them to the files' paths when a level
+//! loads. Levels that named a pipeline since deleted (the light-field
+//! model's `helio.hlfs` and `helio.fxaa_hlfs`, and their files `HLFS` and
+//! `HLFS_FXAA`, deleted with that model in r6) run the deferred file with
+//! the same anti-aliasing.
 
 pulsar_plugins::installed!("pulsar-plugin.toml", build);
 
@@ -64,13 +67,14 @@ use parking_lot::Mutex;
 /// The plugin's id, its folder's name.
 pub const PLUGIN_ID: &str = "pulsar.default_pipelines";
 
-/// One pipeline the plugin ships: its file's stem, what it is made from and
-/// the old built-in ids it replaces.
+/// One pipeline the plugin ships: its file's stem, what it is made from, the
+/// old built-in ids it replaces and the stems of deleted files it replaces.
 pub struct Shipped {
     pub stem: String,
     pub preset: Preset,
     pub description: String,
     pub replaces: Vec<String>,
+    pub replaces_files: Vec<String>,
 }
 
 /// The pipelines the plugin ships for the nodes `registry` holds: Helio's
@@ -82,20 +86,28 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
             preset: Preset::Deferred,
             description: "Full deferred pipeline: shadows, GI, sky, fog, post-processing; TSR when the project enables it, FXAA otherwise.".into(),
             // `helio.deferred` was the engine's default; `helio.deferred_graph`
-            // was the same nodes as data.
-            replaces: vec!["helio.deferred".into(), "helio.deferred_graph".into()],
+            // was the same nodes as data; `helio.hlfs` (the file `HLFS`) was
+            // the light-field model's pipeline, deleted in r6.
+            replaces: vec![
+                "helio.deferred".into(),
+                "helio.deferred_graph".into(),
+                "helio.hlfs".into(),
+            ],
+            replaces_files: vec!["HLFS".into()],
         },
         Shipped {
             stem: "DeferredFxaa".into(),
             preset: Preset::DeferredFxaa,
             description: "Deferred lighting with FXAA instead of temporal resolve.".into(),
-            replaces: vec!["helio.fxaa".into()],
+            replaces: vec!["helio.fxaa".into(), "helio.fxaa_hlfs".into()],
+            replaces_files: vec!["HLFS_FXAA".into()],
         },
         Shipped {
             stem: "Forward".into(),
             preset: Preset::Forward,
             description: "Forward-lit opaque geometry, no G-buffer.".into(),
             replaces: vec!["helio.forward_opaque".into(), "helio.forward_only".into()],
+            replaces_files: Vec::new(),
         },
     ];
     for model in helio_frame_api::lighting::registered_models(registry) {
@@ -105,6 +117,7 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
                 preset: Preset::Model(*pipeline),
                 description: pipeline.description.to_string(),
                 replaces: vec![pipeline.id.to_string()],
+                replaces_files: Vec::new(),
             });
         }
     }
@@ -112,7 +125,7 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
 }
 
 /// A file stem from a label: letters and digits kept, every other run made
-/// one `_` (`HLFS + FXAA` is `HLFS_FXAA`).
+/// one `_` (`Deferred + FXAA` is `Deferred_FXAA`).
 fn file_stem(label: &str) -> String {
     let mut stem = String::new();
     for c in label.chars() {
@@ -242,15 +255,25 @@ fn open(folder: PluginFolder) -> Arc<dyn FolderSource> {
     })
 }
 
-/// The file an old built-in pipeline id now is, for the enabled plugins.
+/// The file an old built-in pipeline id, an old path of a file, or the path
+/// of a deleted file now is, for the enabled plugins.
 fn migrate(id: &str) -> Option<String> {
+    let names = |shipped: &Shipped| {
+        let old_root = |stem: &str| format!("plugins/{PLUGIN_ID}/{}", file_name(stem));
+        let mut paths = vec![old_root(&shipped.stem)];
+        for stem in &shipped.replaces_files {
+            paths.push(old_root(stem));
+            paths.push(asset_path(stem));
+        }
+        paths
+    };
     shipped(&pipelines::current_node_registry())
         .into_iter()
         .find(|shipped| {
-            let old_path = format!("plugins/{PLUGIN_ID}/{}", file_name(&shipped.stem));
             shipped.replaces.iter().any(|old| old == id)
-                || id == old_path
-                || id == engine_fs::virtual_fs::canonical_mount_path(&old_path)
+                || names(shipped).iter().any(|path| {
+                    id == path || id == engine_fs::virtual_fs::canonical_mount_path(path)
+                })
         })
         .map(|shipped| asset_path(&shipped.stem))
 }
@@ -291,8 +314,8 @@ mod tests {
 
     #[test]
     fn stems_are_file_safe() {
-        assert_eq!(file_stem("HLFS + FXAA"), "HLFS_FXAA");
-        assert_eq!(file_stem("HLFS"), "HLFS");
+        assert_eq!(file_stem("Deferred + FXAA"), "Deferred_FXAA");
+        assert_eq!(file_stem("Deferred"), "Deferred");
         assert_eq!(
             asset_path("Deferred"),
             "plugins/Default Pipelines/default/Deferred.rendergraph"
