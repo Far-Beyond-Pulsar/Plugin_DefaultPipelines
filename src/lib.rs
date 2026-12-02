@@ -167,6 +167,13 @@ pub fn files(registry: &NodeRegistry) -> BTreeMap<String, Vec<u8>> {
 /// the plugin set changes or the probe finds the pins.
 struct Pipelines {
     files: MemoryFolder,
+    /// Held for the whole of a making, files written included: a second
+    /// thread listing the folder meanwhile waits for the files instead of
+    /// finding it half made (the engine registers the folder's pipelines from
+    /// one listing, and a listing that found none left a project with no
+    /// pipeline). Re-entrant, because writing a file reports it to handlers that
+    /// list the folder on the same thread.
+    making: parking_lot::ReentrantMutex<()>,
     /// The plugin generation the files were made for, and whether they were
     /// wired (made with probed pins).
     made_for: Mutex<Option<(u64, bool)>>,
@@ -178,6 +185,7 @@ impl Pipelines {
     /// file that changed.
     fn refresh(&self) {
         let generation = pulsar_plugins::generation();
+        let _making = self.making.lock();
         let mut made_for = self.made_for.lock();
         if *made_for == Some((generation, true)) {
             return;
@@ -238,6 +246,7 @@ impl FolderSource for Pipelines {
 fn open(folder: PluginFolder) -> Arc<dyn FolderSource> {
     Arc::new(Pipelines {
         files: MemoryFolder::new(folder),
+        making: parking_lot::ReentrantMutex::new(()),
         made_for: Mutex::new(None),
     })
 }
