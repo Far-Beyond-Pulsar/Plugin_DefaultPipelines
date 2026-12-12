@@ -97,6 +97,13 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
             description: "Forward-lit opaque geometry, no G-buffer.".into(),
             replaces: vec!["helio.forward_opaque".into(), "helio.forward_only".into()],
         },
+        Shipped {
+            stem: "Sprites2D".into(),
+            preset: Preset::Sprites2D,
+            description: "A 2D world: the frame, then the canvas (sprites through the orthographic camera, nothing lit, no tone map) and the display overlays. What a .level2d runs.".into(),
+            // New with 2D levels: no old built-in id to replace.
+            replaces: Vec::new(),
+        },
     ];
     for model in helio_frame_api::lighting::registered_models(registry) {
         for pipeline in &model.pipelines {
@@ -286,6 +293,12 @@ pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.add(pipelines::FallbackPipeline {
         origin: p.origin(),
         id: || asset_path("Deferred"),
+    });
+    // What a 2D world runs (the sprites plugin asks for the role by name).
+    p.add(pipelines::RolePipeline {
+        origin: p.origin(),
+        role: "world2d",
+        id: || asset_path("Sprites2D"),
     });
     // Levels that name an old built-in id run the file that replaced it.
     p.add(PipelineIdMigration {
