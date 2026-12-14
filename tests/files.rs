@@ -21,7 +21,8 @@ fn every_shipped_pipeline_is_a_file_that_validates() {
         [
             "default/Deferred.rendergraph",
             "default/DeferredFxaa.rendergraph",
-            "default/Forward.rendergraph"
+            "default/Forward.rendergraph",
+            "default/Sprites2D.rendergraph"
         ],
         "Helio's base registry has no lighting model pipelines"
     );
@@ -35,6 +36,19 @@ fn every_shipped_pipeline_is_a_file_that_validates() {
             validation.diagnostics
         );
     }
+}
+
+/// A 2D level runs a frame with no lighting, G-buffer, tone map or anti-aliasing:
+/// the frame and the canvas and display slots only.
+#[test]
+fn the_2d_file_is_the_frame_and_the_canvas_and_nothing_lit() {
+    let registry = registry();
+    let nodes = Preset::Sprites2D.nodes(&registry);
+    let kinds: Vec<&str> = nodes.iter().map(|node| node.kind.as_str()).collect();
+    for lit in ["helio.pass.post_process", "helio.pass.background", "helio.pass.unlit", "helio.pass.gbuffer_clear"] {
+        assert!(!kinds.contains(&lit), "a 2D pipeline names no `{lit}`: {kinds:?}");
+    }
+    assert!(kinds.contains(&helio_presets::features::FRAME_SETUP), "{kinds:?}");
 }
 
 #[test]
