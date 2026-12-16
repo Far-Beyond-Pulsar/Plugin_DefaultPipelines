@@ -19,7 +19,7 @@ pipelines ship and serves each as a read-only file in every project's
 | `Deferred.rendergraph` | The deferred pipeline; TSR when the project enables it, FXAA otherwise |
 | `DeferredFxaa.rendergraph` | Deferred lighting with FXAA |
 | `Forward.rendergraph` | Forward-lit opaque geometry, no G-buffer |
-| `<label>.rendergraph` | Each pipeline a registered lighting model brings (the lights' HLFS) |
+| `<label>.rendergraph` | Each pipeline a registered lighting model brings |
 
 - **Made for the project's plugins.** Every kind's passes join a pipeline where its feature
   placed them, so a project that disables a kind gets files without its nodes, and a new
