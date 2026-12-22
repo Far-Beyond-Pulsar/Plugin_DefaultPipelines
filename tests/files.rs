@@ -45,10 +45,21 @@ fn the_2d_file_is_the_frame_and_the_canvas_and_nothing_lit() {
     let registry = registry();
     let nodes = Preset::Canvas2D.nodes(&registry);
     let kinds: Vec<&str> = nodes.iter().map(|node| node.kind.as_str()).collect();
-    for lit in ["helio.pass.post_process", "helio.pass.background", "helio.pass.unlit", "helio.pass.gbuffer_clear"] {
-        assert!(!kinds.contains(&lit), "a 2D pipeline names no `{lit}`: {kinds:?}");
+    for lit in [
+        "helio.pass.post_process",
+        "helio.pass.background",
+        "helio.pass.unlit",
+        "helio.pass.gbuffer_clear",
+    ] {
+        assert!(
+            !kinds.contains(&lit),
+            "a 2D pipeline names no `{lit}`: {kinds:?}"
+        );
     }
-    assert!(kinds.contains(&helio_presets::features::FRAME_SETUP), "{kinds:?}");
+    assert!(
+        kinds.contains(&helio_presets::features::FRAME_SETUP),
+        "{kinds:?}"
+    );
 }
 
 #[test]
