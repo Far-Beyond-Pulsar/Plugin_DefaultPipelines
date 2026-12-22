@@ -111,7 +111,7 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
         },
         Shipped {
             stem: "Sprites2D".into(),
-            preset: Preset::Sprites2D,
+            preset: Preset::Canvas2D,
             description: "A 2D world: the frame, then the canvas (sprites through the orthographic camera, nothing lit, no tone map) and the display overlays. What a .level2d runs.".into(),
             // New with 2D levels: no old built-in id to replace.
             replaces: Vec::new(),
