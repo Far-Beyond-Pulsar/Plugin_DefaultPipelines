@@ -15,3 +15,5 @@ requires = []
 # The plugin's root crate (the package in this directory): the one place it
 # registers everything it contributes. A game links it like the editor.
 root = "default_pipelines_plugin"
+# It only draws: a game's dedicated server is built without it.
+client_only = true
