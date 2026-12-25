@@ -40,9 +40,25 @@ pipelines ship and serves each as a read-only file in every project's
 |---|---|---|
 | `default_pipelines_plugin` | `./` (`src/`) | The plugin's root crate: the folder (`engine_fs::FileProvider`) and the old-id migration |
 
-## Building
+## Building and testing
 
 The crate is a member of the Pulsar-Native workspace (`workspace = true` dependencies, Helio
 from Pulsar's submodule), so it builds only inside a Pulsar-Native checkout. CI checks out
 Pulsar-Native (the branch of the same name when there is one), puts this commit at
 `plugins/vendor/default_pipelines` and runs rustfmt, clippy and the tests.
+
+From the Pulsar-Native root:
+
+```
+cargo test -p default_pipelines_plugin
+cargo test -p installed_plugins --test default_pipelines   the files as the editor and a game read them (GPU)
+```
+
+## Architecture
+
+- [How Pulsar fits together](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/blob/main/ARCHITECTURE.md): the engine, the renderer and the plugins on one page.
+- Pulsar-Native's `.agents/RENDER_GRAPH.md`: render pipelines, `.rendergraph` assets and the render graph editor.
+
+## License
+
+MPL-2.0, as the rest of Pulsar (`LICENSE`).
