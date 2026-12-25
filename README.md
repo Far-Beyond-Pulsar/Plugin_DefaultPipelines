@@ -12,13 +12,14 @@ at `plugins/vendor/default_pipelines`.
 Helio registers no pipeline and has no default: it knows the frame (its slots, draw phases
 and lighting-model points) and turns a preset into a graph asset. This plugin decides which
 pipelines ship and serves each as a read-only file in every project's
-`plugins/pulsar.default_pipelines/default/` folder:
+`plugins/Default Pipelines/default/` folder (the plugin's id works as the folder's name too):
 
 | File | What |
 |---|---|
 | `Deferred.rendergraph` | The deferred pipeline; TSR when the project enables it, FXAA otherwise |
 | `DeferredFxaa.rendergraph` | Deferred lighting with FXAA |
 | `Forward.rendergraph` | Forward-lit opaque geometry, no G-buffer |
+| `Sprites2D.rendergraph` | A 2D world: the canvas and the display overlays, nothing lit, no tone map. What a `.level2d` runs |
 | `<label>.rendergraph` | Each pipeline a registered lighting model brings |
 
 - **Made for the project's plugins.** Every kind's passes join a pipeline where its feature

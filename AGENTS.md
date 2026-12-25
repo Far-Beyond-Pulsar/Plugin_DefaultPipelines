@@ -1,7 +1,7 @@
 # Plugin_DefaultPipelines
 
 `pulsar.default_pipelines`: the render pipelines the engine ships, as `.rendergraph` assets in
-the plugin's folder (`plugins/pulsar.default_pipelines/`), made from Helio's presets for the
+the plugin's folder (`plugins/Default Pipelines/default/`), made from Helio's presets for the
 plugins a project enables.
 Pulsar-Native vendors this repository at `plugins/vendor/default_pipelines`; it builds only
 inside a Pulsar-Native checkout (see `README.md`).
