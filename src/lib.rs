@@ -27,16 +27,10 @@
 //! Anti-aliasing is not baked in: `Deferred` names the anti-aliasing node,
 //! which follows the project's TSR setting when the graph builds.
 //!
-//! **Wired once the pins are known.** With the pins the engine's probe found
-//! (`pipelines::current_node_registry`), a file is the readable form: every
-//! pass wired to what supplies its inputs, laid out in lanes and sections, and
-//! the pins it was wired from recorded in it (`GraphAsset::pins`), so it
-//! validates and builds where nothing has probed (a packaged game). Before the
-//! probe has run it is the chain form (every pass on the execution chain), which
-//! builds the same pipeline; the render graph editor waits for the probe
-//! before it reads a file, so it always shows the wired form. The swap from one
-//! form to the other rebuilds no renderer: the engine rebuilds only when what a
-//! graph builds changes (`Validation::build_key`).
+//! **Wired.** A file is the readable form: the columns its passes share and
+//! each node's bindings over the ports the features declare, laid out in lanes
+//! and sections. Making one needs no device, and the engine rebuilds a
+//! renderer only when what a graph builds changes (`Validation::build_key`).
 //!
 //! The files are read-only, like everything in a plugin folder: a project
 //! makes its own pipeline by saving a copy into its assets (the render graph
@@ -163,9 +157,9 @@ pub fn asset_path(stem: &str) -> String {
 }
 
 /// The node registry the files are made from: the engine's (Helio's nodes and
-/// every enabled plugin's), with the probed pins once the probe has run.
+/// every enabled plugin's).
 fn node_registry() -> NodeRegistry {
-    pipelines::current_node_registry()
+    pipelines::graph_node_registry()
 }
 
 /// Every file of the folder for `registry`, by name.
@@ -185,7 +179,7 @@ pub fn files(registry: &NodeRegistry) -> BTreeMap<String, Vec<u8>> {
 }
 
 /// The plugin's folder: the files for the enabled plugins, made again when
-/// the plugin set changes or the probe finds the pins.
+/// the plugin set changes.
 struct Pipelines {
     files: MemoryFolder,
     /// Held for the whole of a making, files written included: a second
@@ -195,28 +189,22 @@ struct Pipelines {
     /// pipeline). Re-entrant, because writing a file reports it to handlers that
     /// list the folder on the same thread.
     making: parking_lot::ReentrantMutex<()>,
-    /// The plugin generation the files were made for, and whether they were
-    /// wired (made with probed pins).
-    made_for: Mutex<Option<(u64, bool)>>,
+    /// The plugin generation the files were made for.
+    made_for: Mutex<Option<u64>>,
 }
 
 impl Pipelines {
-    /// Makes the files again if the plugin set changed since they were made,
-    /// or the probe has found the pins since; [`MemoryFolder`] reports each
-    /// file that changed.
+    /// Makes the files again if the plugin set changed since they were made;
+    /// [`MemoryFolder`] reports each file that changed.
     fn refresh(&self) {
         let generation = pulsar_plugins::generation();
         let _making = self.making.lock();
         let mut made_for = self.made_for.lock();
-        if *made_for == Some((generation, true)) {
+        if *made_for == Some(generation) {
             return;
         }
         let registry = node_registry();
-        let wired = registry.has_generated_pins();
-        if *made_for == Some((generation, wired)) {
-            return;
-        }
-        *made_for = Some((generation, wired));
+        *made_for = Some(generation);
         let fresh = files(&registry);
         let root = Path::new("");
         let stale: Vec<String> = self
@@ -284,7 +272,7 @@ fn migrate(id: &str) -> Option<String> {
         }
         paths
     };
-    shipped(&pipelines::current_node_registry())
+    shipped(&pipelines::graph_node_registry())
         .into_iter()
         .find(|shipped| {
             shipped.replaces.iter().any(|old| old == id)
