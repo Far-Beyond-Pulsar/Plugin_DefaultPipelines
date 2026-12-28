@@ -57,7 +57,7 @@ cargo test -p installed_plugins --test default_pipelines   the files as the edit
 ## Architecture
 
 - [How Pulsar fits together](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/blob/main/ARCHITECTURE.md): the engine, the renderer and the plugins on one page.
-- Pulsar-Native's `.agents/RENDER_GRAPH.md`: render pipelines, `.rendergraph` assets and the render graph editor.
+- Pulsar-Native's `docs/public/docs/engine-dev/rendering/render-graph.md`: render pipelines, `.rendergraph` assets and the render graph editor.
 
 ## License
 
