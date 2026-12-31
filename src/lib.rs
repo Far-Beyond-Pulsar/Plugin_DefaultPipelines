@@ -11,7 +11,7 @@
 //! |---|---|
 //! | `Deferred.rendergraph` | the deferred model; TSR when the project enables it, FXAA otherwise |
 //! | `DeferredFxaa.rendergraph` | the deferred model with FXAA |
-//! | `Forward.rendergraph` | the forward model, no G-buffer |
+//! | `Forward.rendergraph` | the forward model: each surface is lit as it is drawn |
 //! | `<label>.rendergraph` | each pipeline a registered lighting model brings |
 //!
 //! **Made, not authored.** A kind's passes join a preset where its feature
@@ -99,7 +99,7 @@ pub fn shipped(registry: &NodeRegistry) -> Vec<Shipped> {
         Shipped {
             stem: "Forward".into(),
             preset: Preset::Forward,
-            description: "Forward-lit opaque geometry, no G-buffer.".into(),
+            description: "Lights each surface as it is drawn. The fastest choice on Apple chips.".into(),
             replaces: vec!["helio.forward_opaque".into(), "helio.forward_only".into()],
             replaces_files: Vec::new(),
         },
@@ -311,6 +311,16 @@ pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         role: "world2d",
         id: || asset_path("Sprites2D"),
+    });
+    // What a new level starts with on an Apple device: its GPU keeps a tile of
+    // the picture in its own memory, and Forward stays inside it where the
+    // deferred model's G-buffer goes out to the shared memory and back.
+    // Elsewhere nothing is offered, and a new level is as the editor makes it.
+    #[cfg(target_vendor = "apple")]
+    p.add(pipelines::RolePipeline {
+        origin: p.origin(),
+        role: pipelines::NEW_LEVEL_ROLE,
+        id: || asset_path("Forward"),
     });
     // Levels that name an old built-in id run the file that replaced it.
     p.add(PipelineIdMigration {
