@@ -18,7 +18,7 @@ pipelines ship and serves each as a read-only file in every project's
 |---|---|
 | `Deferred.rendergraph` | The deferred pipeline; TSR when the project enables it, FXAA otherwise |
 | `DeferredFxaa.rendergraph` | Deferred lighting with FXAA |
-| `Forward.rendergraph` | Forward-lit opaque geometry, no G-buffer |
+| `Forward.rendergraph` | Lights each surface as it is drawn; what a new level starts with on an Apple device |
 | `Sprites2D.rendergraph` | A 2D world: the canvas and the display overlays, nothing lit, no tone map. What a `.level2d` runs |
 | `<label>.rendergraph` | Each pipeline a registered lighting model brings |
 
