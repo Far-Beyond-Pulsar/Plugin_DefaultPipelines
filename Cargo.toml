@@ -2,6 +2,9 @@
 name = "default_pipelines_plugin"
 version = "0.1.1"
 edition = "2024"
+license = "MPL-2.0"
+authors = ["Far Beyond Pulsar"]
+repository = "https://github.com/Far-Beyond-Pulsar/Plugin_DefaultPipelines"
 publish = false
 description = "Default Pipelines (`pulsar.default_pipelines`): the render pipelines the engine ships, as .rendergraph assets in the plugin's folder, made from Helio's presets for the enabled plugins"
 
