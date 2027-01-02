@@ -54,10 +54,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
+use engine_backend::subsystems::render::helio_renderer::RenderFeatureRegistration;
 use engine_backend::subsystems::render::helio_renderer::pipelines::{
     self, PipelineIdMigration, RENDER_GRAPH_EXTENSION,
 };
-use engine_backend::subsystems::render::helio_renderer::RenderFeatureRegistration;
 use engine_fs::{FolderSource, FsEntry, FsMetadata, ManifestEntry, MemoryFolder, PluginFolder};
 use helio_graph_asset::NodeRegistry;
 use helio_presets::Preset;
