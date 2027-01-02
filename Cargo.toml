@@ -27,6 +27,9 @@ engine_backend = { path = "../../../crates/core/engine_backend", default-feature
 helio-presets = { workspace = true }
 helio-graph-asset = { workspace = true }
 helio-frame-api = { workspace = true }
+# The features Helio's presets leave out and the shipped pipelines carry.
+helio-feature-api = { workspace = true }
+helio-pass-reference = { workspace = true }
 parking_lot = { workspace = true }
 anyhow = { workspace = true }
 
