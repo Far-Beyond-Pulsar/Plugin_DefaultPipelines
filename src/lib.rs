@@ -36,6 +36,10 @@
 //! makes its own pipeline by saving a copy into its assets (the render graph
 //! editor's "Save a copy to the project") and picking that in World Settings.
 //!
+//! **Reference.** Helio's presets do not list the reference path tracer, so
+//! this plugin registers its feature ([`render_features`]): every pipeline has
+//! the debug views that a lighting result is judged against.
+//!
 //! **Old ids.** Levels saved before the pipelines were assets name Helio's
 //! old built-in ids (`helio.deferred`, `helio.fxaa`, ...); the plugin's
 //! [`PipelineIdMigration`] rewrites them to the files' paths when a level
@@ -50,6 +54,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
+use engine_backend::subsystems::render::helio_renderer::RenderFeatureRegistration;
 use engine_backend::subsystems::render::helio_renderer::pipelines::{
     self, PipelineIdMigration, RENDER_GRAPH_EXTENSION,
 };
@@ -283,6 +288,12 @@ fn migrate(id: &str) -> Option<String> {
         .map(|shipped| asset_path(&shipped.stem))
 }
 
+/// What the shipped pipelines carry that no kind brings and Helio's presets
+/// leave out: the reference path tracer.
+fn render_features() -> helio_feature_api::FeatureSet {
+    helio_feature_api::FeatureSet::new().with(helio_pass_reference::ReferenceFeature)
+}
+
 /// Everything the plugin registers.
 pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     // The icon the editor shows beside this plugin (Extensions window).
@@ -316,6 +327,12 @@ pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.add(PipelineIdMigration {
         origin: p.origin(),
         migrate,
+    });
+    // The reference path tracer, with no project settings of its own.
+    p.add(RenderFeatureRegistration {
+        origin: p.origin(),
+        features: render_features,
+        configure: |config| config,
     });
 }
 

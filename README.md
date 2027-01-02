@@ -26,6 +26,8 @@ pipelines ship and serves each as a read-only file in every project's
   placed them, so a project that disables a kind gets files without its nodes, and a new
   plugin's passes join without a change here. The files are made again when the plugin set
   changes.
+- **With the reference path tracer.** Helio's presets do not list it, so this plugin registers its
+  feature: every pipeline has the reference debug views.
 - **Readable.** Once the engine has probed the nodes' pins, each file is the wired form: every
   pass wired to what supplies its inputs, laid out in lanes and sections, with the pins it was
   wired from recorded so a game validates it without probing. Open one in the render graph
