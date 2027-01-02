@@ -1,13 +1,32 @@
-# Plugin_DefaultPipelines
+# Default Pipelines
 
-The render pipelines the engine ships, as render-graph assets.
+The render pipelines that come with Pulsar: deferred, deferred with FXAA, forward and 2D. A pipeline says which steps draw a frame, and in what order.
+
+## Getting started
+
+A level can use one without any setup. Pick the pipeline of a level in **World Settings**.
+
+The pipeline files are read-only, in `plugins/Default Pipelines/default/` of every project. To change one, open it in the render graph editor and choose **Save a copy to the project**.
+
+## What you need
+
+Pulsar. The plugin comes with the engine and is on by default, so there is nothing to install. A project can turn it off in its `Pulsar.toml`:
+
+```toml
+[plugins]
+"pulsar.default_pipelines" = false
+```
+
+- The Render Graph plugin, if you want to open or copy a pipeline.
+
+## For developers
 
 `pulsar.default_pipelines` ("Default Pipelines") is a plugin of
 [Pulsar-Native](https://github.com/Far-Beyond-Pulsar/Pulsar-Native), the engine and editor that renders with
 [Helio](https://github.com/Far-Beyond-Pulsar/Helio). Pulsar-Native vendors this repository as a git submodule
 at `plugins/vendor/default_pipelines`.
 
-## What it owns
+### What it owns
 
 Helio registers no pipeline and has no default: it knows the frame (its slots, draw phases
 and lighting-model points) and turns a preset into a graph asset. This plugin decides which
@@ -40,7 +59,7 @@ pipelines ship and serves each as a read-only file in every project's
 |---|---|---|
 | `default_pipelines_plugin` | `./` (`src/`) | The plugin's root crate: the folder (`engine_fs::FileProvider`) and the old-id migration |
 
-## Building and testing
+### Building and testing
 
 The crate is a member of the Pulsar-Native workspace (`workspace = true` dependencies, Helio
 from Pulsar's submodule), so it builds only inside a Pulsar-Native checkout. CI checks out
@@ -54,11 +73,11 @@ cargo test -p default_pipelines_plugin
 cargo test -p installed_plugins --test default_pipelines   the files as the editor and a game read them (GPU)
 ```
 
-## Architecture
+### Architecture
 
 - [How Pulsar fits together](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/blob/main/ARCHITECTURE.md): the engine, the renderer and the plugins on one page.
 - Pulsar-Native's `docs/public/docs/engine-dev/rendering/render-graph.md`: render pipelines, `.rendergraph` assets and the render graph editor.
 
-## License
+### License
 
 MPL-2.0, as the rest of Pulsar (`LICENSE`).
